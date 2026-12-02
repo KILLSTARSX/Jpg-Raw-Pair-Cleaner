@@ -6,10 +6,10 @@
 [![Latest release](https://img.shields.io/github/v/release/KILLSTARSX/Jpg-Raw-Pair-Cleaner)](https://github.com/KILLSTARSX/Jpg-Raw-Pair-Cleaner/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/KILLSTARSX/Jpg-Raw-Pair-Cleaner/total)](https://github.com/KILLSTARSX/Jpg-Raw-Pair-Cleaner/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-brightgreen)](https://github.com/KILLSTARSX/Jpg-Raw-Pair-Cleaner/releases/latest)
-[![Size](https://img.shields.io/badge/size-857%20KB-brightgreen)](https://github.com/KILLSTARSX/Jpg-Raw-Pair-Cleaner/releases/latest)
+[![Size](https://img.shields.io/badge/size-1023%20KB-brightgreen)](https://github.com/KILLSTARSX/Jpg-Raw-Pair-Cleaner/releases/latest)
 [![Stars](https://img.shields.io/github/stars/KILLSTARSX/Jpg-Raw-Pair-Cleaner?style=social)](https://github.com/KILLSTARSX/Jpg-Raw-Pair-Cleaner/stargazers)
 
-**Find orphaned JPG/RAW photos, compare pairs side by side, and organize photo folders — in one lightweight Windows app.** Cleanup matches photos by filename and moves the selected files to the Recycle Bin; the Photo Organizer files them away by format, camera brand, photo orientation, or capture date.
+**Find orphaned JPG/RAW photos, compare pairs side by side, and organize photo folders — in one lightweight Windows app.** Cleanup matches photos by filename and moves the selected files to the Recycle Bin; the Photo Organizer files them away by format, camera brand, orientation, capture date, or filename keyword, with EXIF capture-time repair for JPG / JPEG.
 
 ---
 
@@ -54,9 +54,11 @@ Pairs are matched by **base filename** (the name without its extension). Scans c
 | Feature | Description |
 | :--- | :--- |
 | 🧹 **JPG / RAW pair cleanup** | Pairs files by base name and finds the orphaned side. Process JPG only, RAW only, or both; complete pairs are never touched. |
-| 🗂️ **Photo Organizer (v6.2)** | Four modes: by format (JPG / RAW / VIDEO), by camera brand, **by photo orientation**, and **by capture date**. Move or copy, with a full preview and a confirmation step. |
+| 🗂️ **Photo Organizer (v6.3)** | A main page alongside Cleanup, with five modes: by format (JPG / RAW / VIDEO), camera brand, **orientation**, **capture date**, and **filename keyword**. Move or copy, with a full preview and confirmation. |
 | 🧭 **Orientation sorting** | Decides landscape / portrait / square from the **display proportions after EXIF orientation is applied**, picked with whole-card buttons. Three folders, or two folders where you choose which one takes the square shots. |
 | 📅 **Capture-date sorting** | Group by year, month, week, day, or a single chosen day. Folder names follow `2026`, `2026-11`, `2026-W45`, `2026-11-04`; weeks use ISO 8601, so year boundaries land in the right week-year. |
+| 🕒 **Selectable time source** | Choose Auto, EXIF only, filename only, creation time only, or modification time only. Date folders no longer require format subfolders unless enabled. |
+| 🛠️ **EXIF time repair** | Repair JPG / JPEG capture times from filenames or modification times, set them manually, unify a batch, or apply an offset. Writes to a new folder by default and verifies every result. |
 | 🎨 **Category colors** | Blue for JPG and landscape, amber for RAW and portrait, soft green for square, violet for video. The color shows up on folder icons, folder labels, and proportion bars, so categories are readable without text. |
 | 👀 **Live organization preview** | Counts, total size, destination folders, and sample filenames update automatically. Previewing never touches a file. |
 | ↔️ **Two cleanup views** | Classic lists only orphans; Comparison puts each JPG and RAW on one row so the missing side is obvious. Your choice is remembered. |
@@ -111,7 +113,7 @@ Download the latest build from the **[Releases page](https://github.com/KILLSTAR
 
 ### Organize JPG / RAW
 
-1. Click **Photo Organizer** in the app bar.
+1. Click the **Photo Organizer** tab in the app bar (alongside **Cleanup**; each page keeps its own state).
 2. Choose the source folder, destination root, and organization mode (the source defaults to the folder open in the main window).
 3. Review the folder cards and statistics, and adjust options until the preview matches what you expect.
 4. Click **Start Organizing** and check the summary before it runs.
@@ -120,11 +122,11 @@ Full instructions: [User_Manual.txt](User_Manual.txt).
 
 ---
 
-## <a id="photo-organizer"></a> 🗂️ Photo Organizer (v6.2)
+## <a id="photo-organizer"></a> 🗂️ Photo Organizer (v6.3)
 
-The organizer is a separate archiving tool: it **does not pair, clean, or delete anything**. It only moves or copies files according to your rules.
+The organizer is a main page alongside Cleanup: it **does not pair, clean, or delete anything**. It only moves or copies files according to your rules.
 
-### Four organization modes
+### Five organization modes
 
 | Mode | Rule | Folders created |
 | :--- | :--- | :--- |
@@ -132,8 +134,11 @@ The organizer is a separate archiving tool: it **does not pair, clean, or delete
 | **By camera brand** | RAW is split into brand/extension subfolders; video stays separate | `JPG`, `RAW(RW2Panasonic)`, …, `VIDEO` |
 | **By orientation** | Landscape, portrait, and square, judged on displayed proportions | `Landscape`, `Portrait`, `Square` |
 | **By capture date** | Year, month, week, day, or one specific day | `2026`, `2026-11`, `2026-W45`, `2026-11-04` |
+| **By filename keyword** | Matches any file type against ordered rules; the first match wins | A custom destination per rule |
 
 Folder names are editable, and you can enter a full path to send one category somewhere else. The default destination is the source folder itself.
+
+In v6.3, PNG / WEBP / HEIC / HEIF can join format and date organization (optionally under `IMG`), without reading or writing their EXIF. Filename-keyword rules work with any file type.
 
 ### By orientation
 
@@ -156,7 +161,15 @@ The three shapes are drawn at fixed ratios (3:2, 2:3, 1:1) with the caption belo
 
 Weeks follow **ISO 8601**: Monday is the first day, week 1 contains January 4, and dates near a year boundary belong to their ISO week-year (`2027-01-01 → 2026-W53`, `2024-12-30 → 2025-W01`). There is only one week algorithm in the app, and selecting “By week” shows a one-line note explaining it.
 
-Dates are read in the existing priority order: photo EXIF → video container creation time (MP4 / MOV / MKV headers, AVI ICRD, UTC converted to local) → file timestamp. Files with no readable date can either go to a separate “unknown date” folder or be skipped; the preview marks where each date came from.
+Date folders no longer require JPG / RAW / VIDEO subfolders; enable **Split by format** only when you want that structure. The time source can be Auto, EXIF only, filename only, creation time only, or modification time only. Auto combines EXIF, video container timestamps, filename dates, and file timestamps. Filename forms such as `IMG_20260115_143025`, `2026-01-15_143025`, and `20260115` are calendar-validated. Unknown dates can be filed separately or skipped, and the preview identifies the final date and its source.
+
+### By filename keyword
+
+Each rule pairs a keyword with a destination folder and can be edited, deleted, or reordered. Matching ignores case and uses the filename without its extension. The first matching rule wins; unmatched files stay in place, and multiple matches are identified in the preview.
+
+### EXIF time repair
+
+The repair tool handles JPG / JPEG only. It can derive capture time from a filename or modification time, set it manually, unify a batch, or apply a batch offset. The preview shows current → repaired values, and every output is read back for verification. A new output folder is used by default; in-place changes require explicit confirmation.
 
 ### Colors and hints
 
@@ -216,7 +229,7 @@ Other rules:
 | Item | Measured result |
 | :--- | :--- |
 | Startup | about **218 ms** at 150% scaling, 3840 × 2160 |
-| Executable size | **623 KB** (2% of the original 27.4 MB) |
+| Executable size | **1023 KB** (v6.3 release file) |
 | Memory (v6.0 record) | Working set 16.8 MB / private bytes 4.7 MB |
 | 2000-file scan | about **11.7 s**, including 1200 thumbnails |
 | 1000 checkbox toggles | about **1.3 s** |
@@ -254,6 +267,15 @@ Other rules:
 ---
 
 ## <a id="changelog"></a> 📝 Changelog
+
+### **v6.3 — Dual main pages + keyword sorting + EXIF time repair**
+
+- **Two main pages**: Cleanup and Photo Organizer are now app-bar tabs, each retaining its folders, settings, and preview without rescanning.
+- **Filename-keyword organization**: works with any file type; ordered rules use first-match priority, and unmatched files stay in place.
+- **Date organization improvements**: selectable time sources, date-only folders by default, and optional format subfolders.
+- **EXIF time repair**: filename, modification time, manual, batch-unify, and batch-offset modes; new-folder output and per-file verification by default.
+- **More formats**: PNG / WEBP / HEIC / HEIF can be organized without reading or writing their metadata.
+- **Fixed**: narrow windows no longer clip the app bar; both page tabs stay visible.
 
 ### **v6.2 — Four organization modes + visual and interaction pass**
 
@@ -369,7 +391,7 @@ Released under the **Apache License 2.0**: commercial and closed-source use is f
 
 The project started as Python + tkinter, then grew Pillow, threading, localization and themes while shrinking from 27.4 MB to 11.6 MB. Python packaging has an irreducible baseline cost, though, so v6.0 was a full rewrite in C++17 + Win32: rounded cards, pill buttons, scrollbars, sliders and dropdowns all redrawn, with localization, DPI scaling, image decoding, RAW thumbnails, EXIF, and Recycle Bin handling rebuilt on native APIs.
 
-v6.1 extended the scope from cleaning to organizing; v6.2 turned organizing into four combinable modes and brought the UI details — colors, corners, animation, date naming — up to the same standard as the cleanup side.
+v6.1 extended the scope from cleaning to organizing; v6.2 turned organizing into four combinable modes and brought the UI details — colors, corners, animation, date naming — up to the same standard as the cleanup side. v6.3 makes the organizer a main page and adds keyword rules, selectable time sources, and JPG / JPEG EXIF time repair.
 
 The app stays free and non-commercial. The principle hasn’t changed: **features can grow, the program shouldn’t bloat; speed matters, and so does the experience.**
 
