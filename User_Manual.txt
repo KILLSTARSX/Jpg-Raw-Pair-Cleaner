@@ -1,6 +1,6 @@
 ══════════════════════════════════════════════════
         JPG-RAW_OrphanCleaner - User Manual
-        (v6.2 · Author: KILL-STAR SX)
+        (v6.3 · Author: KILL-STAR SX)
 ══════════════════════════════════════════════════
 
 【Copyright】
@@ -31,14 +31,14 @@ files. After culling, the folder often ends up with "orphan" files:
 This tool finds those orphans automatically and, after your confirmation,
 moves them to the Windows Recycle Bin, so nothing is lost permanently.
 
-It also includes a separate Photo Organizer that files photos away by format,
-camera brand, photo orientation, or capture date. The organizer never deletes
-anything; it only moves or copies files.
+It also includes a Photo Organizer that files items away by format, camera brand,
+orientation, capture date, or filename keyword, plus JPG / JPEG EXIF capture-time
+repair. The organizer never deletes anything; it only moves or copies files.
 
 【Requirements】
   · Windows 10 / 11. The exe runs directly - no installation needed.
   · Native C++/Win32 program: zero runtime dependencies, one portable exe,
-    instant startup, full high-DPI scaling support.
+    instant startup, full high-DPI scaling support. The v6.3 exe is about 1023 KB.
   · Rebuilding from source: run build.ps1 inside the cpp\ folder (a w64devkit
     compiler is bundled - no dev environment needed). The legacy Python source
     is still included and needs Python 3.10+ with Pillow.
@@ -78,12 +78,12 @@ anything; it only moves or copies files.
   (Only want to file JPG and RAW apart without deleting anything? Click
   "Organize" in the app bar - see the next section.)
 
-【Photo Organizer (v6.1, four modes in v6.2)】
-  A separate window opened from the "Organize" button in the app bar. It does
-  NOT pair, clean, or delete anything: it only moves or copies JPG / RAW /
-  video files into folders you define.
+【Photo Organizer (v6.3: five modes + EXIF time repair)】
+  Cleanup and Photo Organizer are sibling main pages in the app bar. Each keeps its
+  own source folders, settings, and preview, so switching pages does not rescan or
+  open a separate window. The organizer never pairs, cleans, or deletes anything.
 
-  Four ways to organize:
+  Five ways to organize:
     ① By format (default)
        JPG -> JPG folder, RAW -> RAW folder, video -> VIDEO folder.
     ② By camera brand
@@ -93,6 +93,8 @@ anything; it only moves or copies files.
        Landscape / portrait / square, into three folders or two.
     ④ By capture date
        Year / month / week / day, or one specific day.
+    ⑤ By filename keyword
+       Ordered keyword-to-folder rules for any file type; the first match wins.
 
   Common options:
   · Source folder - defaults to the folder currently open in the main window.
@@ -124,29 +126,50 @@ anything; it only moves or copies files.
     follows your choice and shows a warning color until you pick one.
 
   Date mode in detail:
-  · Folder names: YYYY (2026), YYYY-MM (2026-11), YYYY-Www (2026-W45),
-    YYYY-MM-DD (2026-11-04). "Specific day" only organizes that one day and
-    leaves everything else where it is.
+  · Folder names: YYYY (2026), YYYY-MM (2026-11), YYYY-Www (2026-W45), or
+    YYYY-MM-DD (2026-11-04). "Specific day" organizes only that day.
+    Date-only folders are the default in v6.3; enable "Split by format" only when
+    you want the old JPG / RAW / VIDEO subfolders.
   · Weeks use ISO 8601: Monday is the first day, week 1 contains January 4, and
     dates near a year boundary belong to their ISO week-year - 2027-01-01 goes
     to 2026-W53 and 2024-12-30 goes to 2025-W01. The app has only this one week
     algorithm, and a one-line note appears under the option when it is selected.
-  · Dates are read in the existing priority order: photo EXIF -> video
-    container creation time (MP4 / MOV / MKV headers, AVI ICRD, UTC converted
-    to local) -> file timestamp. Files without a readable date can either go to
-    a separate "unknown date" folder or be skipped; the preview marks the source.
+  · Time source can be Auto, EXIF only, filename only, creation time only, or
+    modification time only. Auto combines photo EXIF, video container creation time
+    (MP4 / MOV / MKV / AVI, UTC converted to local), filename dates, and file
+    timestamps. Filename forms such as IMG_20260115_143025, 2026-01-15_143025, and
+    20260115 are calendar-validated. The preview identifies the date and its source.
+  · Files without a readable date can go to an "unknown date" folder or be skipped.
+
+  Filename-keyword mode:
+  · Each rule pairs a keyword with a destination folder and can be edited, deleted,
+    or reordered. Matching ignores case and uses the filename without its extension.
+  · The first matching rule wins. Unmatched files stay in place, and multiple
+    matches are identified in the preview.
+
+  EXIF time repair:
+  · This organizer tool handles JPG / JPEG only. It can derive capture time from a
+    filename or modification time, set it manually, unify a batch, or apply an offset.
+  · The preview shows current -> repaired values, and every output is read back for
+    verification. A new output folder is used by default; in-place changes require
+    explicit confirmation.
+
+  Additional formats:
+  · PNG / WEBP / HEIC / HEIF can join format, keyword, and date organization and
+    optionally go under IMG. They are only classified; these operations do not read
+    or write their metadata.
 
   Preview and workflow (no separate Preview button - it is always live):
   1. Choose the options. The preview recalculates as you change source,
      destination, mode, naming, or any other setting.
   2. Review the plan. The summary shows total files, total size and folder
      count; each destination gets a card with its path, file count, size,
-     JPG/RAW/VIDEO breakdown, sample filenames and a proportion bar.
+     JPG/RAW/VIDEO/IMG breakdown, sample filenames and a proportion bar.
      Previewing only reads file information.
   3. Click "Start Organizing" and check the confirmation summary (folders to be
      created, files to be processed) before continuing.
   4. Read the result card: how many files were moved or copied, and every
-     failure with its reason. Returning to the main window rescans automatically.
+     failure with its reason. Returning to Cleanup rescans after file changes.
 
   Safeguards:
   · No silent overwrite: an existing different file with the same name gets a
@@ -156,7 +179,9 @@ anything; it only moves or copies files.
   · A destination nested inside the source is excluded from the scan, so files
     that were just organized are not picked up again.
   · .DNG is shared by several brands and is grouped as RAW(DNG) in brand mode.
-  · One failed file never aborts the batch; each failure is reported.
+  · Files that do not match the current rules stay in place; keyword mode can
+    intentionally handle any type. One failed file never aborts the batch; each
+    failure is reported.
 
 【Two interfaces (your choice)】
   The "View" drop-down in the top bar switches between two layouts; the choice
@@ -300,7 +325,8 @@ anything; it only moves or copies files.
 【Settings memory】
 The app remembers: last folder, RAW format, scan scope, confirm checkbox,
 thumbnail size, window position/size, the UI LANGUAGE, the LIGHT/DARK THEME,
-the interface mode and your CHECK STATE (files marked as "keep").
+the interface mode, your CHECK STATE (files marked as "keep"), both main pages,
+time source, format splitting, IMG options, keyword rules, and EXIF repair settings.
 Config file: %APPDATA%\相机照片筛选工具\config.json
 
 【Camera brand localization】
@@ -354,6 +380,16 @@ Built-in brands (extensions in brackets):
     looks truncated, make the window wider and check for a newer version.
 
 【Changelog】
+  v6.3:
+  · Cleanup and Photo Organizer are sibling main-page tabs; each keeps its state
+    without rescanning;
+  · Added filename-keyword organization for any file type, with ordered first-match rules;
+  · Date organization adds selectable time sources; date-only folders are now the default;
+  · Added JPG / JPEG EXIF time repair: filename, modification time, manual, batch unify,
+    and batch offset, with new-folder output and per-file verification by default;
+  · PNG / WEBP / HEIC / HEIF can be organized without reading or writing their metadata;
+  · Narrow app bars yield space automatically so both page tabs remain usable.
+
   v6.2:
   · The organizer grows from two modes to four: by format (JPG / RAW / VIDEO),
     by camera brand, by photo orientation (landscape / portrait / square), and
